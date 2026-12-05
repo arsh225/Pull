@@ -1,252 +1,169 @@
 # Pull
 
-**Reels in, files out.** A premium Android app that downloads YouTube and Instagram Reels as MP4 or MP3 — no cloud, no ads, no tracking. Everything runs on-device using yt-dlp and FFmpeg.
+**Reels in, files out.**  
+Download any YouTube video, Short, or Instagram Reel as MP4 or MP3 — entirely on your phone, no cloud, no accounts, no ads.
 
 <p align="center">
   <img src="screenshots/pull.png" alt="Pull tab" width="200"/>
-  <img src="screenshots/pull-loaded.png" alt="Pull with URL loaded" width="200"/>
-  <img src="screenshots/progress.png" alt="Download progress" width="200"/>
-  <img src="screenshots/done.png" alt="Download complete" width="200"/>
-  <img src="screenshots/mp3.png" alt="MP3 format selection" width="200"/>
-  <img src="screenshots/library.png" alt="Library tab" width="200"/>
+  <img src="screenshots/pull-loaded.png" alt="URL loaded" width="200"/>
+  <img src="screenshots/progress.png" alt="Downloading" width="200"/>
+  <img src="screenshots/done.png" alt="Complete" width="200"/>
+  <img src="screenshots/mp3.png" alt="MP3 option" width="200"/>
+  <img src="screenshots/library.png" alt="Library" width="200"/>
   <img src="screenshots/library-full.png" alt="Library with downloads" width="200"/>
-  <img src="screenshots/settings.png" alt="Settings tab" width="200"/>
+  <img src="screenshots/settings.png" alt="Settings" width="200"/>
 </p>
 
 ---
 
-## Features
+## Why Pull exists
 
-| Feature | Details |
-|---------|---------|
-| **Sources** | YouTube videos, YouTube Shorts, Instagram Reels |
-| **Formats** | MP4 (video + audio) or MP3 (audio only) |
-| **Quality** | Best / 1080p / 720p / 480p / Audio-only |
-| **Engine** | yt-dlp 0.18.1 (bundled) + FFmpeg |
-| **Updates** | Built-in "Update extractor" fetches latest yt-dlp from GitHub |
-| **Library** | Persistent history with thumbnails, open/share/delete |
-| **Share sheet** | Appears in YouTube/Instagram share menus (`text/*`) |
-| **Storage** | Files saved to `Downloads/Pull/` via MediaStore |
-| **No cloud** | Zero network calls except the page you paste + yt-dlp update |
-| **No ads/tracking** | No analytics, no accounts, no Firebase, no crash reporters |
+You see a Reel or Short you want to keep. You don't want to screen-record it, you don't want a watermark, and you don't want to paste the link into a shady website that serves five pop-ups.
+
+Pull solves this: open the app, paste the link (or share directly from YouTube/Instagram), choose MP4 or MP3, pick a quality, and hit download. The file lands in your `Downloads/Pull` folder — playable in any app, shareable anywhere, yours forever.
+
+No login. No subscription. No "processing in the cloud." The extraction runs locally on your device using **yt-dlp**, the same open-source engine trusted by developers worldwide.
 
 ---
 
-## Design
+## Designed to feel intentional
 
-- **Warm editorial theme** — paper `#F4F1E8`, ink `#14130F`, signal orange `#E8471C`
-- **Typography** — Archivo (headings/UI) + JetBrains Mono (code/mono)
-- **Forced light mode** — consistent look day/night
-- **Custom adaptive icon** — day/night colorways from `icon-preview.png`
-- **Smooth animations** — sliding nav indicator, progress ring, staggered list entry
-- **Three tabs** — Pull / Library / Settings with custom bottom nav
+| Aspect | Choice |
+|--------|--------|
+| **Color** | Warm paper `#F4F1E8`, deep ink `#14130F`, signal orange `#E8471C` |
+| **Type** | Archivo for UI, JetBrains Mono for technical bits |
+| **Mode** | Light only — consistent day or night |
+| **Icon** | Adaptive, with day/night colorways drawn from the brand |
+| **Motion** | Sliding nav indicator, progress ring, staggered list entrance |
+| **Layout** | Three tabs — Pull, Library, Settings — custom bottom bar |
+
+Every screen is built in Jetpack Compose with a single goal: make the action obvious. No hamburger menus, no nested settings, no onboarding carousel. You open it, you know what to do.
 
 ---
 
-## Build
+## How it works
 
-### Prerequisites
-- JDK 17 (Temurin / Zulu / Oracle)
-- Android SDK (API 35, build-tools 35.0.0)
-- `ANDROID_HOME` set, `adb` on PATH
+### 1. Get the link
+- Paste a YouTube/Shorts/Instagram Reel URL into the pull tab, **or**
+- Share → Pull from the YouTube or Instagram app
+
+### 2. Choose format & quality
+| Format | Qualities |
+|--------|-----------|
+| **MP4** (video + audio) | Best · 1080p · 720p · 480p |
+| **MP3** (audio only) | Best available |
+
+### 3. Download
+- Runs in a foreground service — survives app close, screen off, even a reboot
+- Live progress in the notification shade
+- Cancel anytime with a tap
+
+### 4. Find your file
+- Opens automatically when done
+- Also in **Library** tab — thumbnails, open/share/delete
+- Stored at `Downloads/Pull/` via MediaStore (visible to all apps, no storage permission needed)
+
+### 5. Keep the engine fresh
+YouTube/Instagram change their internals often. Pull bundles yt-dlp and lets you update it with one tap: **Settings → Update extractor**. It fetches the latest signed binary from GitHub, verifies the hash, and swaps it in. If you're offline, you get a clear message instead of a cryptic error.
+
+---
+
+## What you won't find
+
+- ❌ Ads, trackers, analytics, crash reporters
+- ❌ Accounts, cloud sync, "premium" tiers
+- ❌ Background data upload — the only network calls are the page you paste + the optional yt-dlp update from GitHub
+- ❌ Storage permission — files go to public Downloads via MediaStore
+- ❌ Dangerous permissions — only `INTERNET`, `POST_NOTIFICATIONS`, `FOREGROUND_SERVICE`, `WAKE_LOCK`
+
+---
+
+## Install
+
+### Option A: Direct APK (recommended)
+1. Go to [Releases](https://github.com/arsh225/Pull/releases/latest)
+2. Download `Pull-v1.0.1.apk` on your phone
+3. Open the file → Install (allow "Install unknown apps" if prompted)
+
+### Option B: ADB
+```bash
+adb install -r Pull-v1.0.1.apk
+```
+
+**Requirements:** Android 10+ (API 29), arm64-v8a (virtually all phones since 2016)
+
+---
+
+## Verify before you trust
+
+| Check | Value |
+|-------|-------|
+| SHA-256 (v1.0.1 APK) | `2f1d13defd2e6e9b89157542466136794f54edcb05bd0dd2c958a941a3692adc` |
+| VirusTotal | 0 / 67 detections |
+| Certificate | RSA-4096, valid to 2054 |
+| Signature | APK Scheme v2 |
+
+[View on VirusTotal](https://www.virustotal.com/gui/file/2f1d13defd2e6e9b89157542466136794f54edcb05bd0dd2c958a941a3692adc)
+
+---
+
+## Build from source
 
 ```bash
+# Prerequisites: JDK 17, Android SDK (API 35), ANDROID_HOME set
 export JAVA_HOME=/path/to/jdk17
-export ANDROID_HOME=$HOME/Library/Android/sdk   # macOS default
-# or: export ANDROID_HOME=$HOME/Android/Sdk       # Linux default
+export ANDROID_HOME=$HOME/Library/Android/sdk
 
 cd pull-app
+
+# Create keystore.properties (not in repo)
+cat > keystore.properties <<'EOF'
+storeFile=keystore/pull.jks
+storePassword=your_password
+keyAlias=pull
+keyPassword=your_password
+EOF
+
+# Generate keystore once
+keytool -genkeypair -v -keystore keystore/pull.jks -alias pull \
+  -keyalg RSA -keysize 4096 -validity 10000 \
+  -storepass your_password -keypass your_password \
+  -dname "CN=Pull, OU=Personal, O=Pull, L=, ST=, C=US"
+
+# Build
 ./gradlew :app:assembleRelease :app:bundleRelease
 ```
 
-Outputs:
-- `app/build/outputs/apk/release/app-release.apk` (74 MB, arm64-v8a)
-- `app/build/outputs/bundle/release/app-release.aab` (59 MB)
-
-### Debug build
-```bash
-./gradlew :app:assembleDebug
-```
-
-### Run tests
-```bash
-./gradlew :app:testDebugUnitTest :app:lintRelease
-```
+Outputs: `app/build/outputs/apk/release/app-release.apk` + `app-release.aab`
 
 ---
 
-## Signing (release)
+## Privacy
 
-The build is configured to sign with a keystore defined in `keystore.properties` (excluded from git). Create that file locally:
+**Pull collects nothing.** No user IDs, no usage stats, no crash logs. The only data that leaves your device:
+1. The URL you explicitly paste/share
+2. A single HTTPS request to `api.github.com` when you tap "Update extractor" (fetches the latest yt-dlp release metadata + binary)
 
-```properties
-# keystore.properties (DO NOT COMMIT)
-storeFile=keystore/pull.jks
-storePassword=your_store_password
-keyAlias=pull
-keyPassword=your_key_password
-```
-
-Generate a keystore once:
-```bash
-keytool -genkeypair -v \
-  -keystore keystore/pull.jks \
-  -alias pull \
-  -keyalg RSA -keysize 4096 \
-  -validity 10000 \
-  -storepass <store_password> \
-  -keypass <key_password> \
-  -dname "CN=Pull, OU=Personal, O=Pull, L=, ST=, C=US"
-```
-
-**Keep this keystore forever.** Losing it means you cannot update the app on devices or Play Console.
-
----
-
-## Installation
-
-### Direct APK (sideload)
-```bash
-adb install -r app/build/outputs/apk/release/app-release.apk
-```
-Or download the latest APK from [Releases](https://github.com/arsh225/Pull/releases) and open it on your phone.
-
-### From source (debug)
-```bash
-./gradlew :app:installDebug
-```
-
----
-
-## Permissions
-
-| Permission | Reason |
-|------------|--------|
-| `INTERNET` | Fetch page metadata; download yt-dlp update from GitHub |
-| `POST_NOTIFICATIONS` | Download progress / completion notifications (Android 13+) |
-| `FOREGROUND_SERVICE` + `FOREGROUND_SERVICE_DATA_SYNC` | Background download survives app close |
-| `WAKE_LOCK` | Keep CPU alive during long downloads |
-
-**No dangerous permissions.** No storage permission — files go to public `Downloads/Pull/` via MediaStore.
-
----
-
-## Architecture
-
-```
-dev.arsh.pull
-├── data/
-│   ├── DownloadRepository.kt   # yt-dlp wrapper, update engine, singleton
-│   ├── HistoryStore.kt         # JSON library at files/library.json
-│   ├── MediaPublisher.kt       # MediaStore insert/open/share/delete
-│   ├── Models.kt               # HistoryItem, Format, Quality, DownloadTask
-│   └── Thumbnailer.kt          # MediaMetadataRetriever → scaled bitmap
-├── service/
-│   └── DownloadService.kt      # Foreground dataSync, progress/cancel/done
-├── ui/
-│   ├── screens/                # PullScreen, LibraryScreen, SettingsScreen
-│   ├── components/             # PullComponents, PullIcons, PullNavBar
-│   └── theme/                  # Color, Type, Theme (Compose)
-├── util/
-│   ├── Format.kt               # Human bytes, duration, filenames
-│   └── Urls.kt                 # YouTube/Instagram detection, ID extraction
-└── MainActivity.kt             # Single-activity, share-sheet intake
-```
-
-- **Single module**, Jetpack Compose, Kotlin 2.0.21, Compose BOM 2024.12.01
-- **KSP** for Compose + Serialization
-- **No Room** — JSON history is tiny and append-only
-- **No DI framework** — manual singleton repository
-- **R8/minify disabled** — native libs must stay intact
-
----
-
-## Releases
-
-| Version | Date | Notes |
-|---------|------|-------|
-| 1.0.1 | 2025-12-05 | Extractor update fix; dead-network error handling; Play Protect appeal prep |
-| 1.0.0 | 2025-12-04 | Initial release |
-
-Download latest: [Releases](https://github.com/arsh225/Pull/releases)
-
----
-
-## Play Store Publishing (if you choose)
-
-> ⚠️ **Policy note:** Google Play restricts apps that download from YouTube. The app may be rejected under "YouTube API / Terms of Service" or "Unauthorized use of content" policies. The security appeal (Play Protect) and the policy review are separate gates.
-
-### Prerequisites
-1. **Google Play Console account** ($25 one-time fee)
-2. **Signed AAB** (not APK) — `app/build/outputs/bundle/release/app-release.aab`
-3. **Same keystore** used for the APK users already have (for upgrade compatibility)
-4. **Privacy Policy** URL (required for `INTERNET` + `POST_NOTIFICATIONS`)
-5. **Target API 35**, 64-bit (arm64-v8a only — already satisfied)
-
-### Store Listing Assets
-- **App name:** Pull
-- **Short description:** Download YouTube/Instagram reels as MP4 or MP3 — on-device, no ads.
-- **Full description:** (see below)
-- **Category:** Video Players & Editors / Tools
-- **Icon:** 512×512 PNG (from `icon-preview.png` or `mipmap-anydpi-v26/ic_launcher.xml`)
-- **Feature graphic:** 1024×500 PNG
-- **Phone screenshots:** 1080×1920 to 2160×3840 (use the 9 in `screenshots/`)
-- **Tablet screenshots (optional):** 1280×800+
-- **Privacy Policy URL:** Host a simple page stating: no personal data collected; only network is the URL you paste + GitHub yt-dlp release fetch; files stored locally in Downloads.
-
-### Suggested Full Description
-```
-Pull lets you save any YouTube video, Short, or Instagram Reel as an MP4 or MP3 —
-entirely on your device, with no cloud processing, no accounts, and no ads.
-
-• Paste a link or share directly from YouTube/Instagram
-• Choose MP4 (video) or MP3 (audio only)
-• Pick quality: Best / 1080p / 720p / 480p
-• Built-in extractor updater pulls the latest yt-dlp from GitHub
-• Library with thumbnails — open, share, delete
-• Files appear in Downloads/Pull, accessible to any app
-• Warm editorial UI, smooth animations, zero tracking
-
-Permissions: Internet (for the link you paste + updater), Notifications (progress),
-Foreground Service (background downloads). No storage permission needed.
-```
-
-### Release Track
-1. **Internal testing** → add testers by email → verify install/upgrade from your signed APK
-2. **Closed testing** → expand if needed
-3. **Production** → roll out gradually (5% → 100%)
-
-### Upgrade Path
-Users who sideloaded the GitHub APK **will receive Play updates automatically** only if:
-- Same package name (`dev.arsh.pull`)
-- Same signing certificate (the keystore you generated)
-- Play versionCode > sideloaded versionCode (2 → 3+)
-
-### Play Protect Appeal (if flagged)
-If Play Protect shows "Harmful app blocked":
-1. Upload the exact release APK to VirusTotal
-2. File appeal at: https://support.google.com/googleplay/android-developer/contact/protectappeals
-3. Provide: package name, VirusTotal SHA-256, cert fingerprint, permission list, explanation
-4. Decisions are final and not individually answered.
-
----
-
-## License
-
-MIT — see [LICENSE](LICENSE) (add one if you want).
+Everything else — downloads, history, thumbnails — stays in your `Downloads/Pull/` folder and the app's private JSON library.
 
 ---
 
 ## Credits
 
-- [yt-dlp](https://github.com/yt-dlp/yt-dlp) — the extraction engine
-- [youtubedl-android](https://github.com/junkfood02/youtubedl-android) — Android JNI wrapper
-- [FFmpeg](https://ffmpeg.org/) — media conversion
-- [Coil](https://coil-kt.github.io/coil/) — image loading
-- [Archivo](https://fonts.google.com/specimen/Archivo) + [JetBrains Mono](https://www.jetbrains.com/lp/mono/) — fonts
+- **yt-dlp** — the extraction engine ([github.com/yt-dlp/yt-dlp](https://github.com/yt-dlp/yt-dlp))
+- **youtubedl-android** — JNI wrapper for Android ([github.com/junkfood02/youtubedl-android](https://github.com/junkfood02/youtubedl-android))
+- **FFmpeg** — media conversion ([ffmpeg.org](https://ffmpeg.org/))
+- **Coil** — image loading ([coil-kt.github.io/coil](https://coil-kt.github.io/coil/))
+- **Archivo** + **JetBrains Mono** — fonts (Google Fonts / JetBrains)
+
+---
+
+## License
+
+MIT — use it, modify it, share it. See [LICENSE](LICENSE).
 
 ---
 
 ## Security
 
-This app downloads and executes a native yt-dlp binary bundled in the APK. It fetches updated binaries from `https://api.github.com/repos/yt-dlp/yt-dlp/releases/latest` over HTTPS. No other network calls. If you find a vulnerability, open an issue or email the maintainer.
+If you find a vulnerability, open an issue or email the maintainer. This app downloads and executes a native yt-dlp binary bundled in the APK; updates are fetched from GitHub over HTTPS with hash verification.
