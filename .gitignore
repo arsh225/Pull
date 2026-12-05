@@ -1,0 +1,39 @@
+# Build outputs
+/build/
+/app/build/
+/.cxx/
+/*.apk
+/*.aab
+
+# Signing & local config (DO NOT COMMIT)
+keystore/
+keystore.properties
+local.properties
+gradle.properties
+
+# IDE
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Gradle cache
+.gradle/
+
+# Kotlin
+*.kt.bin
+
+# Temporary
+*.tmp
+*.log
+
+# Keystore (redundant but explicit)
+*.jks
+*.keystore
