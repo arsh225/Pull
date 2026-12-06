@@ -334,6 +334,7 @@ private fun MenuRow(
 
 @Composable
 private fun EmptyLibrary(hasAny: Boolean, onGoPull: () -> Unit, onReset: () -> Unit) {
+    val line = Line
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -352,7 +353,7 @@ private fun EmptyLibrary(hasAny: Boolean, onGoPull: () -> Unit, onReset: () -> U
                         )
                     )
                     drawRoundRect(
-                        color = Line,
+                        color = line,
                         style = stroke,
                         cornerRadius = CornerRadius(5.dp.toPx())
                     )

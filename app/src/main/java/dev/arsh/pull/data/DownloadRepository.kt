@@ -97,6 +97,7 @@ class DownloadRepository private constructor(private val appContext: Context) {
     }
 
     suspend fun probe(url: String): MediaInfo? {
+        if (Urls.isSpotify(url)) return Spotify.lookup(url)
         ensureEngine()
         if (_engine.value !is EngineState.Ready) return null
         return withContext(Dispatchers.IO) {
@@ -135,11 +136,14 @@ class DownloadRepository private constructor(private val appContext: Context) {
             )
 
             try {
-                val ytRequest = buildRequest(request, jobDir)
+                val resolved = if (Urls.isSpotify(request.url) && request.info == null) {
+                    request.copy(info = Spotify.lookup(request.url))
+                } else request
+                val ytRequest = buildRequest(resolved, jobDir)
                 YoutubeDL.execute(ytRequest, processId) { progress, eta, line ->
                     _download.value = DownloadState.Running(
-                        title = request.info?.title,
-                        format = request.format,
+                        title = resolved.info?.title,
+                        format = resolved.format,
                         percent = progress.coerceIn(0f, 100f),
                         etaSeconds = eta,
                         line = line
@@ -154,7 +158,7 @@ class DownloadRepository private constructor(private val appContext: Context) {
 
                 val extension = media.extension.lowercase()
                 val format = if (extension in AUDIO_EXTENSIONS) OutputFormat.AUDIO else OutputFormat.VIDEO
-                val title = request.info?.title?.takeIf { it.isNotBlank() }
+                val title = resolved.info?.title?.takeIf { it.isNotBlank() }
                     ?: media.nameWithoutExtension
                 val displayName = "${Format.fileName(title)}.$extension"
                 val mime = MediaPublisher.mimeFor(extension)
@@ -167,15 +171,15 @@ class DownloadRepository private constructor(private val appContext: Context) {
                 val item = HistoryItem(
                     id = id,
                     title = title,
-                    uploader = request.info?.uploader,
-                    source = request.info?.source ?: Urls.source(request.url),
+                    uploader = resolved.info?.uploader,
+                    source = resolved.info?.source ?: Urls.source(resolved.url),
                     format = extension.uppercase(),
-                    quality = qualityLabel(request),
+                    quality = qualityLabel(resolved),
                     fileName = published.fileName,
                     uri = published.uri.toString(),
                     sizeBytes = published.sizeBytes,
-                    durationSeconds = request.info?.durationSeconds ?: 0,
-                    thumbUrl = request.info?.thumbnailUrl,
+                    durationSeconds = resolved.info?.durationSeconds ?: 0,
+                    thumbUrl = resolved.info?.thumbnailUrl,
                     thumbPath = thumbPath,
                     createdAt = System.currentTimeMillis()
                 )
@@ -249,7 +253,13 @@ class DownloadRepository private constructor(private val appContext: Context) {
     fun share(item: HistoryItem): Boolean = MediaPublisher.share(appContext, item)
 
     private fun buildRequest(request: PullRequest, dir: File): YoutubeDLRequest {
-        val req = YoutubeDLRequest(request.url)
+        val target = if (Urls.isSpotify(request.url)) {
+            val info = request.info ?: error("Couldn't read that Spotify track.")
+            "ytsearch1:${Spotify.query(info)}"
+        } else {
+            request.url
+        }
+        val req = YoutubeDLRequest(target)
         req.addOption("--no-playlist")
         req.addOption("--newline")
         req.addOption("--no-mtime")

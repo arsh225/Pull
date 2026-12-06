@@ -5,6 +5,7 @@ import java.net.URI
 object Urls {
 
     private val urlInText = Regex("""https?://[^\s<>"']+""", RegexOption.IGNORE_CASE)
+    private val spotifyTrackId = Regex("^[A-Za-z0-9]{16,32}$")
 
     fun extract(text: String): String? {
         val match = urlInText.find(text) ?: return null
@@ -53,15 +54,26 @@ object Urls {
                 } else null
             }
 
+            host == "open.spotify.com" || host == "play.spotify.com" || host == "spotify.com" -> {
+                val segments = path.trim('/').split('/').filter { it.isNotBlank() }
+                val track = segments.indexOfFirst { it.equals("track", ignoreCase = true) }
+                val id = if (track >= 0) segments.getOrNull(track + 1) else null
+                id?.takeIf { spotifyTrackId.matches(it) }
+                    ?.let { "https://open.spotify.com/track/$it" }
+            }
+
             else -> null
         }
     }
 
     fun isSupported(raw: String): Boolean = normalize(raw) != null
 
+    fun isSpotify(url: String): Boolean = url.startsWith("https://open.spotify.com/track/")
+
     fun source(url: String): String = when {
         url.contains("youtu", ignoreCase = true) -> "YouTube"
         url.contains("instagram", ignoreCase = true) -> "Instagram"
+        url.contains("spotify", ignoreCase = true) -> "Spotify"
         else -> "Link"
     }
 

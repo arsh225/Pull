@@ -69,6 +69,9 @@ import dev.arsh.pull.ui.theme.Line
 import dev.arsh.pull.ui.theme.Mono
 import dev.arsh.pull.ui.theme.Moss
 import dev.arsh.pull.ui.theme.MossWash
+import dev.arsh.pull.ui.theme.OnPanel
+import dev.arsh.pull.ui.theme.OnSignal
+import dev.arsh.pull.ui.theme.Panel
 import dev.arsh.pull.ui.theme.Paper
 import dev.arsh.pull.ui.theme.PaperDeep
 import dev.arsh.pull.ui.theme.PaperRaised
@@ -267,6 +270,7 @@ fun PullCta(enabled: Boolean, onClick: () -> Unit) {
         tween(200),
         label = "ctaBg"
     )
+    val onSignal = if (enabled) OnSignal else OnSignal.copy(alpha = 0.5f)
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -289,7 +293,7 @@ fun PullCta(enabled: Boolean, onClick: () -> Unit) {
     ) {
         Text(
             text = "PULL",
-            color = Paper,
+            color = if (enabled) Paper else Ink.copy(alpha = 0.5f),
             fontFamily = Archivo,
             fontWeight = FontWeight.Bold,
             fontSize = 17.sp,
@@ -298,7 +302,7 @@ fun PullCta(enabled: Boolean, onClick: () -> Unit) {
         )
         MonoLabel(
             text = if (enabled) "Ready" else "No link",
-            color = Paper.copy(alpha = 0.45f),
+            color = if (enabled) Paper.copy(alpha = 0.45f) else Ink.copy(alpha = 0.5f),
             size = 9.sp
         )
         Spacer(Modifier.width(12.dp))
@@ -314,7 +318,7 @@ fun PullCta(enabled: Boolean, onClick: () -> Unit) {
             Icon(
                 imageVector = PullIcons.ArrowDown,
                 contentDescription = null,
-                tint = if (enabled) Ink else Ink.copy(alpha = 0.45f),
+                tint = onSignal,
                 modifier = Modifier.size(21.dp)
             )
         }
@@ -439,7 +443,7 @@ fun ProgressPanel(state: DownloadState.Running, onCancel: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(4.dp))
-            .background(Ink)
+            .background(Panel)
             .padding(18.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -453,7 +457,7 @@ fun ProgressPanel(state: DownloadState.Running, onCancel: () -> Unit) {
             Spacer(Modifier.weight(1f))
             Text(
                 text = "${state.percent.toInt()}%",
-                color = Paper,
+                color = OnPanel,
                 fontFamily = Mono,
                 fontWeight = FontWeight.Medium,
                 fontSize = 12.sp,
@@ -463,7 +467,7 @@ fun ProgressPanel(state: DownloadState.Running, onCancel: () -> Unit) {
         Spacer(Modifier.height(14.dp))
         Text(
             text = state.title?.takeIf { it.isNotBlank() } ?: "Preparing your file…",
-            color = Paper,
+            color = OnPanel,
             style = MaterialTheme.typography.titleMedium,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis
@@ -473,7 +477,7 @@ fun ProgressPanel(state: DownloadState.Running, onCancel: () -> Unit) {
             Modifier
                 .fillMaxWidth()
                 .height(3.dp)
-                .background(Paper.copy(alpha = 0.16f))
+                .background(OnPanel.copy(alpha = 0.16f))
         ) {
             if (target > 0f) {
                 Box(
@@ -488,17 +492,17 @@ fun ProgressPanel(state: DownloadState.Running, onCancel: () -> Unit) {
         }
         Spacer(Modifier.height(12.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            MonoLabel(stage, color = Paper.copy(alpha = 0.5f), size = 9.sp)
+            MonoLabel(stage, color = OnPanel.copy(alpha = 0.5f), size = 9.sp)
             Spacer(Modifier.weight(1f))
             if (eta.isNotBlank()) {
-                MonoLabel(eta, color = Paper.copy(alpha = 0.5f), size = 9.sp)
+                MonoLabel(eta, color = OnPanel.copy(alpha = 0.5f), size = 9.sp)
             }
         }
         Spacer(Modifier.height(10.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
             TextAction(
                 label = "Cancel",
-                color = Paper.copy(alpha = 0.72f),
+                color = OnPanel.copy(alpha = 0.72f),
                 onClick = onCancel,
                 icon = PullIcons.Close
             )

@@ -71,7 +71,7 @@ fun SettingsScreen(vm: PullViewModel) {
             color = Ink
         )
         Spacer(Modifier.height(6.dp))
-        MonoLabel("Pull 1.0.1 · on-device", size = 9.sp, letterSpacing = 1.4.sp)
+        MonoLabel("Pull 1.1.0 · on-device", size = 9.sp, letterSpacing = 1.4.sp)
 
         Spacer(Modifier.height(30.dp))
         SectionHeader("01", "Engine")
@@ -177,7 +177,7 @@ fun SettingsScreen(vm: PullViewModel) {
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            MonoLabel("Pull 1.0.1", size = 9.sp)
+            MonoLabel("Pull 1.1.0", size = 9.sp)
             Spacer(Modifier.weight(1f))
             MonoLabel("Arm64 · Android 10+", size = 9.sp)
         }

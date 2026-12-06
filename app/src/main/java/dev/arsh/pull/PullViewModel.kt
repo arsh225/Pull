@@ -129,7 +129,7 @@ class PullViewModel(app: Application) : AndroidViewModel(app) {
     fun buildRequest(): PullRequest? {
         val normalized = Urls.normalize(_url.value)
         if (normalized == null) {
-            message("That doesn't look like a YouTube or Instagram link.")
+            message("That doesn't look like a YouTube, Instagram, or Spotify link.")
             return null
         }
         return PullRequest(normalized, _format.value, quality.value, _probe.value)

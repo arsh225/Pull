@@ -389,7 +389,7 @@ private fun IntakeCard(
     val statusBgTarget: androidx.compose.ui.graphics.Color
     when {
         url.isBlank() -> {
-            status = "Accepts YouTube + Instagram links"
+            status = "Accepts YouTube, Instagram + Spotify"
             statusColor = InkMute
             statusBgTarget = PaperDeep
         }
@@ -462,7 +462,7 @@ private fun IntakeCard(
                     Box(contentAlignment = Alignment.CenterStart) {
                         if (url.isEmpty()) {
                             Text(
-                                text = "Paste a reel link",
+                                text = "Paste a link",
                                 color = InkMute,
                                 fontFamily = Archivo,
                                 fontSize = 15.sp

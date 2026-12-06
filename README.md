@@ -1,7 +1,7 @@
 # Pull
 
 **Reels in, files out.**  
-Download any YouTube video, Short, or Instagram Reel as MP4 or MP3 — entirely on your phone, no cloud, no accounts, no ads.
+Download any YouTube video, Short, Instagram Reel, or Spotify track as MP4 or MP3 — entirely on your phone, no cloud, no accounts, no ads.
 
 <p align="center">
   <img src="screenshots/pull.png" alt="Pull tab" width="200"/>
@@ -12,6 +12,8 @@ Download any YouTube video, Short, or Instagram Reel as MP4 or MP3 — entirely 
   <img src="screenshots/library.png" alt="Library" width="200"/>
   <img src="screenshots/library-full.png" alt="Library with downloads" width="200"/>
   <img src="screenshots/settings.png" alt="Settings" width="200"/>
+  <img src="screenshots/pull-dark.png" alt="Dark mode, Pull tab" width="200"/>
+  <img src="screenshots/library-dark.png" alt="Dark mode, Library" width="200"/>
 </p>
 
 ---
@@ -32,7 +34,7 @@ No login. No subscription. No "processing in the cloud." The extraction runs loc
 |--------|--------|
 | **Color** | Warm paper `#F4F1E8`, deep ink `#14130F`, signal orange `#E8471C` |
 | **Type** | Archivo for UI, JetBrains Mono for technical bits |
-| **Mode** | Light only — consistent day or night |
+| **Mode** | Automatic light + dark, following your system theme |
 | **Icon** | Adaptive, with day/night colorways drawn from the brand |
 | **Motion** | Sliding nav indicator, progress ring, staggered list entrance |
 | **Layout** | Three tabs — Pull, Library, Settings — custom bottom bar |
@@ -44,8 +46,10 @@ Every screen is built in Jetpack Compose with a single goal: make the action obv
 ## How it works
 
 ### 1. Get the link
-- Paste a YouTube/Shorts/Instagram Reel URL into the pull tab, **or**
+- Paste a YouTube / Shorts / Instagram Reel / Spotify track URL into the pull tab, **or**
 - Share → Pull from the YouTube or Instagram app
+
+**Spotify:** Spotify streams are DRM-protected and can't be saved directly. Pull reads the track's public metadata (title, artist, artwork) and downloads the best matching result from YouTube — the same song, matched automatically. It is not a copy of the Spotify stream.
 
 ### 2. Choose format & quality
 | Format | Qualities |
@@ -72,7 +76,7 @@ YouTube/Instagram change their internals often. Pull bundles yt-dlp and lets you
 
 - ❌ Ads, trackers, analytics, crash reporters
 - ❌ Accounts, cloud sync, "premium" tiers
-- ❌ Background data upload — the only network calls are the page you paste + the optional yt-dlp update from GitHub
+- ❌ Background data upload — the only network calls are the page you paste, the public metadata for a Spotify link, and the optional yt-dlp update from GitHub
 - ❌ Storage permission — files go to public Downloads via MediaStore
 - ❌ Dangerous permissions — only `INTERNET`, `POST_NOTIFICATIONS`, `FOREGROUND_SERVICE`, `WAKE_LOCK`
 
@@ -82,12 +86,12 @@ YouTube/Instagram change their internals often. Pull bundles yt-dlp and lets you
 
 ### Option A: Direct APK (recommended)
 1. Go to [Releases](https://github.com/arsh225/Pull/releases/latest)
-2. Download `Pull-v1.0.1.apk` on your phone
+2. Download `Pull-v1.1.0.apk` on your phone
 3. Open the file → Install (allow "Install unknown apps" if prompted)
 
 ### Option B: ADB
 ```bash
-adb install -r Pull-v1.0.1.apk
+adb install -r Pull-v1.1.0.apk
 ```
 
 **Requirements:** Android 10+ (API 29), arm64-v8a (virtually all phones since 2016)
@@ -98,12 +102,13 @@ adb install -r Pull-v1.0.1.apk
 
 | Check | Value |
 |-------|-------|
-| SHA-256 (v1.0.1 APK) | `2f1d13defd2e6e9b89157542466136794f54edcb05bd0dd2c958a941a3692adc` |
-| VirusTotal | 0 / 67 detections |
-| Certificate | RSA-4096, valid to 2054 |
+| SHA-256 (v1.1.0 APK) | `646ceb8ee96706ea303f05039ab96091a39c9f3b7313ec246d6897d6bcc7e512` |
+| SHA-256 (v1.1.0 AAB) | `64ef3f70e317d7c9c6db795b110f4ca42b2d1dcc4fa10df4a3c1322d9f138036` |
+| Certificate | RSA-4096, valid to 2054 — same key as v1.0.1 |
 | Signature | APK Scheme v2 |
+| Permissions | Unchanged from v1.0.1 |
 
-[View on VirusTotal](https://www.virustotal.com/gui/file/2f1d13defd2e6e9b89157542466136794f54edcb05bd0dd2c958a941a3692adc)
+VirusTotal scanned the v1.0.1 build at **0 / 67 detections**. v1.1.0 adds no new permissions, native libraries, or third-party SDKs — only app code — and is signed with the same certificate. [View the v1.0.1 scan](https://www.virustotal.com/gui/file/2f1d13defd2e6e9b89157542466136794f54edcb05bd0dd2c958a941a3692adc).
 
 ---
 
@@ -142,7 +147,8 @@ Outputs: `app/build/outputs/apk/release/app-release.apk` + `app-release.aab`
 
 **Pull collects nothing.** No user IDs, no usage stats, no crash logs. The only data that leaves your device:
 1. The URL you explicitly paste/share
-2. A single HTTPS request to `api.github.com` when you tap "Update extractor" (fetches the latest yt-dlp release metadata + binary)
+2. For Spotify links: a request to `open.spotify.com` for the track's public embed metadata (title, artist, artwork)
+3. A single HTTPS request to `api.github.com` when you tap "Update extractor" (fetches the latest yt-dlp release metadata + binary)
 
 Everything else — downloads, history, thumbnails — stays in your `Downloads/Pull/` folder and the app's private JSON library.
 

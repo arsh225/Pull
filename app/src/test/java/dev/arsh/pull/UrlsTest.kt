@@ -55,6 +55,28 @@ class UrlsTest {
     }
 
     @Test
+    fun `spotify track keeps only the canonical link`() {
+        assertEquals(
+            "https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT",
+            Urls.normalize("https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT?si=abc123")
+        )
+    }
+
+    @Test
+    fun `spotify intl link resolves to the track`() {
+        assertEquals(
+            "https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT",
+            Urls.normalize("https://open.spotify.com/intl-de/track/4cOdK2wGLETKBW3PvgPWqT")
+        )
+    }
+
+    @Test
+    fun `spotify albums and playlists are rejected`() {
+        assertNull(Urls.normalize("https://open.spotify.com/album/1ATL5GLyefJaxhQzSPVrLX"))
+        assertNull(Urls.normalize("https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M"))
+    }
+
+    @Test
     fun `link is extracted from shared text`() {
         assertEquals(
             "https://youtu.be/dQw4w9WgXcQ",

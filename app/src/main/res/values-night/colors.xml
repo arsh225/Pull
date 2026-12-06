@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <color name="paper">#131210</color>
+    <color name="ink">#F3EFE4</color>
+    <color name="accent">#FF5A2B</color>
+    <color name="accent_deep">#FF8D6B</color>
     <color name="ic_launcher_background">#14130F</color>
 </resources>

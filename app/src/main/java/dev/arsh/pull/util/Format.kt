@@ -52,7 +52,7 @@ object Format {
             l.contains("[ExtractAudio]") || l.contains("[ffmpeg]") -> "Converting"
             l.contains("[download]") && l.contains("Destination") -> "Starting"
             l.contains("[download]") -> "Downloading"
-            l.contains("[youtube]") || l.contains("[Instagram]") -> "Reading link"
+            l.contains("[youtube") || l.contains("[Instagram]") -> "Reading link"
             l.isBlank() -> "Preparing"
             else -> "Working"
         }
@@ -75,7 +75,7 @@ object Format {
                 clean.contains("cookies", true) || clean.contains("private", true) ->
                 "This post needs a logged-in session. Add Instagram cookies in Settings."
             clean.contains("Unsupported URL", true) ->
-                "That link isn't supported. Use a YouTube or Instagram video link."
+                "That link isn't supported. Use a YouTube, Instagram, or Spotify link."
             clean.contains("Video unavailable", true) || clean.contains("not available", true) ->
                 "This video is unavailable or has been removed."
             clean.contains("HTTP Error 429", true) || clean.contains("rate", true) ->
