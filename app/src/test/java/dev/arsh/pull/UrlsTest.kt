@@ -2,7 +2,9 @@ package dev.arsh.pull
 
 import dev.arsh.pull.util.Urls
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class UrlsTest {
@@ -45,6 +47,14 @@ class UrlsTest {
             "https://www.instagram.com/p/ABC/",
             Urls.normalize("instagram.com/p/ABC/")
         )
+    }
+
+    @Test
+    fun `only slash p posts offer the photo format`() {
+        assertTrue(Urls.isInstagramPost("https://www.instagram.com/p/ABC/"))
+        assertFalse(Urls.isInstagramPost("https://www.instagram.com/reel/XYZ_1/"))
+        assertFalse(Urls.isInstagramPost("https://www.instagram.com/tv/XYZ_1/"))
+        assertEquals("ABC", Urls.instagramShortcode("https://www.instagram.com/p/ABC/"))
     }
 
     @Test

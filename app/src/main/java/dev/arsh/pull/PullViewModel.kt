@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -36,12 +37,21 @@ class PullViewModel(app: Application) : AndroidViewModel(app) {
     private val _format = MutableStateFlow(OutputFormat.VIDEO)
     val format: StateFlow<OutputFormat> = _format.asStateFlow()
 
+    val photoSource: StateFlow<Boolean> = _url
+        .map { Urls.normalize(it)?.let(Urls::isInstagramPost) == true }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
     private val _videoQuality = MutableStateFlow("Best")
     private val _audioQuality = MutableStateFlow("320")
 
-    val quality: StateFlow<String> = combine(_format, _videoQuality, _audioQuality) { format, video, audio ->
-        if (format == OutputFormat.VIDEO) video else audio
-    }.stateIn(viewModelScope, SharingStarted.Eagerly, "Best")
+    val quality: StateFlow<String> =
+        combine(_format, _videoQuality, _audioQuality) { format, video, audio ->
+            when (format) {
+                OutputFormat.VIDEO -> video
+                OutputFormat.AUDIO -> audio
+                OutputFormat.PHOTO -> "Original"
+            }
+        }.stateIn(viewModelScope, SharingStarted.Eagerly, "Best")
 
     private val _probe = MutableStateFlow<MediaInfo?>(null)
     val probe: StateFlow<MediaInfo?> = _probe.asStateFlow()
@@ -99,7 +109,17 @@ class PullViewModel(app: Application) : AndroidViewModel(app) {
         _probe.value = null
         _probeFailed.value = false
         _probing.value = false
-        val normalized = Urls.normalize(_url.value) ?: return
+        val normalized = Urls.normalize(_url.value)
+        if (normalized == null) {
+            if (_format.value == OutputFormat.PHOTO) _format.value = OutputFormat.VIDEO
+            return
+        }
+        val photoPost = Urls.isInstagramPost(normalized)
+        _format.value = when {
+            photoPost -> OutputFormat.PHOTO
+            _format.value == OutputFormat.PHOTO -> OutputFormat.VIDEO
+            else -> _format.value
+        }
         probeJob = viewModelScope.launch {
             if (!immediate) delay(650)
             _probing.value = true
@@ -118,13 +138,18 @@ class PullViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun selectQuality(quality: String) {
-        if (_format.value == OutputFormat.VIDEO) _videoQuality.value = quality
-        else _audioQuality.value = quality
+        when (_format.value) {
+            OutputFormat.VIDEO -> _videoQuality.value = quality
+            OutputFormat.AUDIO -> _audioQuality.value = quality
+            OutputFormat.PHOTO -> Unit
+        }
     }
 
-    fun qualityOptions(): List<String> =
-        if (_format.value == OutputFormat.VIDEO) listOf("Best", "1080p", "720p", "480p", "360p")
-        else listOf("320", "256", "192", "128")
+    fun qualityOptions(): List<String> = when (_format.value) {
+        OutputFormat.VIDEO -> listOf("Best", "1080p", "720p", "480p", "360p")
+        OutputFormat.AUDIO -> listOf("320", "256", "192", "128")
+        OutputFormat.PHOTO -> listOf("Original")
+    }
 
     fun buildRequest(): PullRequest? {
         val normalized = Urls.normalize(_url.value)

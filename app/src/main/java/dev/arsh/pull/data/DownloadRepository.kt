@@ -47,6 +47,9 @@ class DownloadRepository private constructor(private val appContext: Context) {
     @Volatile
     private var activeProcessId: String? = null
 
+    @Volatile
+    private var photoCancelled = false
+
     val engine: StateFlow<EngineState> = _engine.asStateFlow()
     val download: StateFlow<DownloadState> = _download.asStateFlow()
     val history: StateFlow<List<HistoryItem>> = historyStore.items
@@ -98,6 +101,9 @@ class DownloadRepository private constructor(private val appContext: Context) {
 
     suspend fun probe(url: String): MediaInfo? {
         if (Urls.isSpotify(url)) return Spotify.lookup(url)
+        if (Urls.isInstagramPost(url)) {
+            return withContext(Dispatchers.IO) { InstagramPhoto.lookup(url, cookiesFile) }
+        }
         ensureEngine()
         if (_engine.value !is EngineState.Ready) return null
         return withContext(Dispatchers.IO) {
@@ -118,10 +124,13 @@ class DownloadRepository private constructor(private val appContext: Context) {
 
     suspend fun download(request: PullRequest) {
         downloadMutex.withLock {
-            ensureEngine()
-            if (_engine.value !is EngineState.Ready) {
-                _download.value = DownloadState.Failed("The download engine isn't ready.")
-                return
+            photoCancelled = false
+            if (request.format != OutputFormat.PHOTO) {
+                ensureEngine()
+                if (_engine.value !is EngineState.Ready) {
+                    _download.value = DownloadState.Failed("The download engine isn't ready.")
+                    return
+                }
             }
 
             val jobDir = File(appContext.cacheDir, "jobs/${UUID.randomUUID()}").apply { mkdirs() }
@@ -139,52 +148,17 @@ class DownloadRepository private constructor(private val appContext: Context) {
                 val resolved = if (Urls.isSpotify(request.url) && request.info == null) {
                     request.copy(info = Spotify.lookup(request.url))
                 } else request
-                val ytRequest = buildRequest(resolved, jobDir)
-                YoutubeDL.execute(ytRequest, processId) { progress, eta, line ->
-                    _download.value = DownloadState.Running(
-                        title = resolved.info?.title,
-                        format = resolved.format,
-                        percent = progress.coerceIn(0f, 100f),
-                        etaSeconds = eta,
-                        line = line
-                    )
+                val items = if (resolved.format == OutputFormat.PHOTO) {
+                    downloadPhotos(resolved, jobDir)
+                } else {
+                    listOf(downloadMedia(resolved, jobDir, processId))
                 }
-
-                val media = jobDir.walkTopDown()
-                    .filter { it.isFile }
-                    .filter { it.extension.lowercase() in MEDIA_EXTENSIONS }
-                    .maxByOrNull { it.length() }
-                    ?: error("The download finished, but no media file was found.")
-
-                val extension = media.extension.lowercase()
-                val format = if (extension in AUDIO_EXTENSIONS) OutputFormat.AUDIO else OutputFormat.VIDEO
-                val title = resolved.info?.title?.takeIf { it.isNotBlank() }
-                    ?: media.nameWithoutExtension
-                val displayName = "${Format.fileName(title)}.$extension"
-                val mime = MediaPublisher.mimeFor(extension)
-                val published = MediaPublisher.publish(appContext, media, displayName, mime)
-                val id = UUID.randomUUID().toString()
-                val thumbPath = if (format == OutputFormat.VIDEO) {
-                    Thumbnailer.create(appContext, published.uri, id)
-                } else null
-
-                val item = HistoryItem(
-                    id = id,
-                    title = title,
-                    uploader = resolved.info?.uploader,
-                    source = resolved.info?.source ?: Urls.source(resolved.url),
-                    format = extension.uppercase(),
-                    quality = qualityLabel(resolved),
-                    fileName = published.fileName,
-                    uri = published.uri.toString(),
-                    sizeBytes = published.sizeBytes,
-                    durationSeconds = resolved.info?.durationSeconds ?: 0,
-                    thumbUrl = resolved.info?.thumbnailUrl,
-                    thumbPath = thumbPath,
-                    createdAt = System.currentTimeMillis()
-                )
-                historyStore.add(item)
-                _download.value = DownloadState.Succeeded(item)
+                if (photoCancelled) {
+                    _download.value = DownloadState.Idle
+                    return
+                }
+                items.forEach { historyStore.add(it) }
+                _download.value = DownloadState.Succeeded(items.first())
             } catch (e: YoutubeDL.CanceledException) {
                 _download.value = DownloadState.Idle
             } catch (e: CancellationException) {
@@ -200,7 +174,90 @@ class DownloadRepository private constructor(private val appContext: Context) {
         }
     }
 
+    private suspend fun downloadMedia(request: PullRequest, dir: File, processId: String): HistoryItem {
+        val ytRequest = buildRequest(request, dir)
+        YoutubeDL.execute(ytRequest, processId) { progress, eta, line ->
+            _download.value = DownloadState.Running(
+                title = request.info?.title,
+                format = request.format,
+                percent = progress.coerceIn(0f, 100f),
+                etaSeconds = eta,
+                line = line
+            )
+        }
+        val media = dir.walkTopDown()
+            .filter { it.isFile }
+            .filter { it.extension.lowercase() in MEDIA_EXTENSIONS }
+            .maxByOrNull { it.length() }
+            ?: error("The download finished, but no media file was found.")
+        return publish(media, request)
+    }
+
+    /** Photo posts go through Instagram directly; carousels save every image. */
+    private suspend fun downloadPhotos(request: PullRequest, dir: File): List<HistoryItem> {
+        val post = withContext(Dispatchers.IO) { InstagramPhoto.fetch(request.url, cookiesFile) }
+        val info = request.info ?: MediaInfo(post.title, post.uploader, 0, post.thumbnail, "Instagram")
+        val files = withContext(Dispatchers.IO) {
+            InstagramPhoto.download(
+                post = post,
+                dir = dir,
+                onProgress = { percent ->
+                    _download.value = DownloadState.Running(
+                        title = info.title,
+                        format = OutputFormat.PHOTO,
+                        percent = percent,
+                        etaSeconds = 0,
+                        line = "[download] photo"
+                    )
+                },
+                isCancelled = { photoCancelled }
+            )
+        }
+        if (photoCancelled) return emptyList()
+        return withContext(Dispatchers.IO) {
+            files.mapIndexed { index, file ->
+                val title = if (index == 0) post.title else "${post.title} ${index + 1}"
+                publish(file, request, title = title, info = info)
+            }
+        }
+    }
+
+    private fun publish(
+        file: File,
+        request: PullRequest,
+        title: String? = null,
+        info: MediaInfo? = null
+    ): HistoryItem {
+        val meta = info ?: request.info
+        val extension = file.extension.lowercase()
+        val isImage = extension in IMAGE_EXTENSIONS
+        val id = UUID.randomUUID().toString()
+        val resolvedTitle = title
+            ?: meta?.title?.takeIf { it.isNotBlank() }
+            ?: file.nameWithoutExtension
+        val displayName = "${Format.fileName(resolvedTitle)}.$extension"
+        val published = MediaPublisher.publish(appContext, file, displayName, MediaPublisher.mimeFor(extension))
+        return HistoryItem(
+            id = id,
+            title = resolvedTitle,
+            uploader = meta?.uploader,
+            source = meta?.source ?: Urls.source(request.url),
+            format = extension.uppercase(),
+            quality = qualityLabel(request),
+            fileName = published.fileName,
+            uri = published.uri.toString(),
+            sizeBytes = published.sizeBytes,
+            durationSeconds = meta?.durationSeconds ?: 0,
+            thumbUrl = meta?.thumbnailUrl,
+            thumbPath = if (!isImage && extension !in AUDIO_EXTENSIONS) {
+                Thumbnailer.create(appContext, published.uri, id)
+            } else null,
+            createdAt = System.currentTimeMillis()
+        )
+    }
+
     fun cancel() {
+        photoCancelled = true
         activeProcessId?.let { runCatching { YoutubeDL.destroyProcessById(it) } }
         _download.value = DownloadState.Idle
     }
@@ -285,6 +342,9 @@ class DownloadRepository private constructor(private val appContext: Context) {
                 req.addOption("--audio-format", "mp3")
                 req.addOption("--audio-quality", "${request.quality}K")
             }
+
+            // Photo posts never reach yt-dlp; InstagramPhoto fetches them itself.
+            OutputFormat.PHOTO -> Unit
         }
         return req
     }
@@ -292,8 +352,11 @@ class DownloadRepository private constructor(private val appContext: Context) {
     private fun qualityLabel(request: PullRequest): String = when (request.format) {
         OutputFormat.VIDEO -> request.quality
         OutputFormat.AUDIO -> "${request.quality} kbps"
+        OutputFormat.PHOTO -> "Original"
     }
 
-    private val MEDIA_EXTENSIONS = setOf("mp4", "mkv", "webm", "mp3", "m4a", "opus", "ogg")
+    private val MEDIA_EXTENSIONS =
+        setOf("mp4", "mkv", "webm", "mp3", "m4a", "opus", "ogg", "jpg", "jpeg", "png", "webp")
     private val AUDIO_EXTENSIONS = setOf("mp3", "m4a", "opus", "ogg")
+    private val IMAGE_EXTENSIONS = setOf("jpg", "jpeg", "png", "webp")
 }

@@ -70,6 +70,19 @@ object Urls {
 
     fun isSpotify(url: String): Boolean = url.startsWith("https://open.spotify.com/track/")
 
+    /** Instagram /p/ posts can contain photos; reels and IGTV are video only. */
+    fun isInstagramPost(url: String): Boolean {
+        val uri = runCatching { URI(url) }.getOrNull() ?: return false
+        val host = uri.host?.lowercase() ?: return false
+        return (host == "instagram.com" || host.endsWith(".instagram.com")) &&
+            uri.path.orEmpty().startsWith("/p/")
+    }
+
+    fun instagramShortcode(url: String): String? {
+        val uri = runCatching { URI(url) }.getOrNull() ?: return null
+        return uri.path.orEmpty().trim('/').split('/').getOrNull(1)?.takeIf { it.isNotBlank() }
+    }
+
     fun source(url: String): String = when {
         url.contains("youtu", ignoreCase = true) -> "YouTube"
         url.contains("instagram", ignoreCase = true) -> "Instagram"

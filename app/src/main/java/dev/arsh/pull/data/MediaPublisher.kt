@@ -96,6 +96,9 @@ object MediaPublisher {
         "M4A" -> "audio/mp4"
         "MKV" -> "video/x-matroska"
         "WEBM" -> "video/webm"
+        "JPG", "JPEG" -> "image/jpeg"
+        "PNG" -> "image/png"
+        "WEBP" -> "image/webp"
         else -> "video/mp4"
     }
 }

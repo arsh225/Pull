@@ -1,7 +1,7 @@
 # Pull
 
 **Reels in, files out.**  
-Download any YouTube video, Short, Instagram Reel, or Spotify track as MP4 or MP3 — entirely on your phone, no cloud, no accounts, no ads.
+Download any YouTube video, Short, Instagram Reel, Instagram photo post, or Spotify track as MP4, MP3, or JPG — entirely on your phone, no cloud, no accounts, no ads.
 
 <p align="center">
   <img src="screenshots/pull.png" alt="Pull tab" width="200"/>
@@ -9,8 +9,10 @@ Download any YouTube video, Short, Instagram Reel, or Spotify track as MP4 or MP
   <img src="screenshots/progress.png" alt="Downloading" width="200"/>
   <img src="screenshots/done.png" alt="Complete" width="200"/>
   <img src="screenshots/mp3.png" alt="MP3 option" width="200"/>
+  <img src="screenshots/photos.png" alt="Instagram photo option" width="200"/>
   <img src="screenshots/library.png" alt="Library" width="200"/>
   <img src="screenshots/library-full.png" alt="Library with downloads" width="200"/>
+  <img src="screenshots/library-photos.png" alt="Library, Instagram photos" width="200"/>
   <img src="screenshots/settings.png" alt="Settings" width="200"/>
   <img src="screenshots/pull-dark.png" alt="Dark mode, Pull tab" width="200"/>
   <img src="screenshots/library-dark.png" alt="Dark mode, Library" width="200"/>
@@ -22,7 +24,7 @@ Download any YouTube video, Short, Instagram Reel, or Spotify track as MP4 or MP
 
 You see a Reel or Short you want to keep. You don't want to screen-record it, you don't want a watermark, and you don't want to paste the link into a shady website that serves five pop-ups.
 
-Pull solves this: open the app, paste the link (or share directly from YouTube/Instagram), choose MP4 or MP3, pick a quality, and hit download. The file lands in your `Downloads/Pull` folder — playable in any app, shareable anywhere, yours forever.
+Pull solves this: open the app, paste the link (or share directly from YouTube/Instagram), choose MP4, MP3, or JPG, pick a quality, and hit download. The file lands in your `Downloads/Pull` folder — playable in any app, shareable anywhere, yours forever.
 
 No login. No subscription. No "processing in the cloud." The extraction runs locally on your device using **yt-dlp**, the same open-source engine trusted by developers worldwide.
 
@@ -46,8 +48,10 @@ Every screen is built in Jetpack Compose with a single goal: make the action obv
 ## How it works
 
 ### 1. Get the link
-- Paste a YouTube / Shorts / Instagram Reel / Spotify track URL into the pull tab, **or**
+- Paste a YouTube / Shorts / Instagram Reel / Instagram photo post / Spotify track URL into the pull tab, **or**
 - Share → Pull from the YouTube or Instagram app
+
+**Instagram photos:** links to `/p/` posts offer a third **JPG** format. Photo carousels save every image, not just the first. Instagram often wants a logged-in session for these, so import your `cookies.txt` in **Settings → Cookies file** if a post comes back empty.
 
 **Spotify:** Spotify streams are DRM-protected and can't be saved directly. Pull reads the track's public metadata (title, artist, artwork) and downloads the best matching result from YouTube — the same song, matched automatically. It is not a copy of the Spotify stream.
 
@@ -56,6 +60,7 @@ Every screen is built in Jetpack Compose with a single goal: make the action obv
 |--------|-----------|
 | **MP4** (video + audio) | Best · 1080p · 720p · 480p |
 | **MP3** (audio only) | Best available |
+| **JPG** (Instagram photos) | Original |
 
 ### 3. Download
 - Runs in a foreground service — survives app close, screen off, even a reboot
@@ -147,8 +152,9 @@ Outputs: `app/build/outputs/apk/release/app-release.apk` + `app-release.aab`
 
 **Pull collects nothing.** No user IDs, no usage stats, no crash logs. The only data that leaves your device:
 1. The URL you explicitly paste/share
-2. For Spotify links: a request to `open.spotify.com` for the track's public embed metadata (title, artist, artwork)
-3. A single HTTPS request to `api.github.com` when you tap "Update extractor" (fetches the latest yt-dlp release metadata + binary)
+2. For Instagram photo posts: the post's media fetched from `instagram.com` using cookies you imported yourself
+3. For Spotify links: a request to `open.spotify.com` for the track's public embed metadata (title, artist, artwork)
+4. A single HTTPS request to `api.github.com` when you tap "Update extractor" (fetches the latest yt-dlp release metadata + binary)
 
 Everything else — downloads, history, thumbnails — stays in your `Downloads/Pull/` folder and the app's private JSON library.
 

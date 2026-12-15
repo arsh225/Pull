@@ -108,6 +108,7 @@ import dev.arsh.pull.util.Urls
 fun PullScreen(vm: PullViewModel, onOpenLibrary: () -> Unit) {
     val url by vm.url.collectAsStateWithLifecycle()
     val format by vm.format.collectAsStateWithLifecycle()
+    val photoSource by vm.photoSource.collectAsStateWithLifecycle()
     val quality by vm.quality.collectAsStateWithLifecycle()
     val probe by vm.probe.collectAsStateWithLifecycle()
     val probing by vm.probing.collectAsStateWithLifecycle()
@@ -263,6 +264,16 @@ fun PullScreen(vm: PullViewModel, onOpenLibrary: () -> Unit) {
                 onClick = { vm.selectFormat(OutputFormat.AUDIO) },
                 modifier = Modifier.weight(1f)
             )
+            if (photoSource) {
+                FormatTile(
+                    code = "JPG",
+                    caption = "Photo file",
+                    selected = format == OutputFormat.PHOTO,
+                    enabled = !busy,
+                    onClick = { vm.selectFormat(OutputFormat.PHOTO) },
+                    modifier = Modifier.weight(1f)
+                )
+            }
         }
 
         Spacer(Modifier.height(22.dp))

@@ -80,8 +80,9 @@ fun LibraryScreen(vm: PullViewModel, onGoPull: () -> Unit) {
 
     val filtered = remember(history, filter) {
         when (filter) {
-            1 -> history.filter { !it.isAudio }
+            1 -> history.filter { !it.isAudio && !it.isImage }
             2 -> history.filter { it.isAudio }
+            3 -> history.filter { it.isImage }
             else -> history
         }
     }
@@ -115,8 +116,9 @@ fun LibraryScreen(vm: PullViewModel, onGoPull: () -> Unit) {
             selected = filter,
             counts = listOf(
                 history.size,
-                history.count { !it.isAudio },
-                history.count { it.isAudio }
+                history.count { !it.isAudio && !it.isImage },
+                history.count { it.isAudio },
+                history.count { it.isImage }
             ),
             onSelect = { filter = it }
         )
@@ -184,7 +186,7 @@ fun LibraryScreen(vm: PullViewModel, onGoPull: () -> Unit) {
 
 @Composable
 private fun FilterTabs(selected: Int, counts: List<Int>, onSelect: (Int) -> Unit) {
-    val labels = listOf("All", "Video", "Audio")
+    val labels = listOf("All", "Video", "Audio", "Photos")
     Row(
         modifier = Modifier
             .fillMaxWidth()

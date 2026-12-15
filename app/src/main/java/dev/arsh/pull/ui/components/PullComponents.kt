@@ -357,7 +357,9 @@ fun TextAction(
 
 @Composable
 fun MediaThumb(item: HistoryItem, size: Dp) {
-    val model: Any? = item.thumbPath?.let { File(it) } ?: item.thumbUrl
+    val model: Any? = item.thumbPath?.let { File(it) }
+        ?: item.thumbUrl
+        ?: item.uri.takeIf { item.isImage }
     Box(
         modifier = Modifier
             .size(size)

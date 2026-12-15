@@ -4,7 +4,8 @@ import kotlinx.serialization.Serializable
 
 enum class OutputFormat(val label: String, val extension: String, val mime: String) {
     VIDEO("MP4", "mp4", "video/mp4"),
-    AUDIO("MP3", "mp3", "audio/mpeg");
+    AUDIO("MP3", "mp3", "audio/mpeg"),
+    PHOTO("JPG", "jpg", "image/jpeg");
 
     companion object {
         fun fromLabel(label: String): OutputFormat =
@@ -29,6 +30,7 @@ data class HistoryItem(
     val createdAt: Long
 ) {
     val isAudio: Boolean get() = format == "MP3" || format == "M4A"
+    val isImage: Boolean get() = format in setOf("JPG", "JPEG", "PNG", "WEBP")
 }
 
 data class MediaInfo(
